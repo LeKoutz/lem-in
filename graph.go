@@ -10,3 +10,10 @@ type Room struct {
 	Visited bool // needed for pathfinding
 	Parent *Room // helper for paths
 }
+// ant farm
+type Farm struct {
+	Ants int
+	Rooms map[string]*Room
+	Start *Room
+	End *Room
+}
