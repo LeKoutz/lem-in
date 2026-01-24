@@ -17,3 +17,12 @@ type Farm struct {
 	Start *Room
 	End *Room
 }
+// create a new room with the given name and coordinates
+func NewRoom(name string, x, y int) *Room {
+	return &Room{
+		Name: name,
+		X: x,
+		Y: y,
+		Neighbors: make([]*Room, 0), // initialize neighbors slice
+	}
+}
