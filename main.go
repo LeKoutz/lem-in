@@ -22,3 +22,9 @@ func main() {
         fmt.Println("ERROR: No paths found")
         return
     }
+
+    // print lines
+    for _, line := range lines {
+        fmt.Println(line)
+    }
+    fmt.Println() // empty line
