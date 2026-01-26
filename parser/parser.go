@@ -1,13 +1,16 @@
 package parser
 
 import (
-	"os"
 	"bufio"
-	"lem-in/graph"
+	"os"
+	"strconv"
 	"strings"
+
+	"lem-in/graph"
 )
 
-func ParseFile(filepath string) (*graph.Farm, error) {
+
+func ParseFile(filePath string) (*graph.Farm, error) {
 	file, err := os.Open(filePath)
 	if err != nil {
 		return nil, err
@@ -18,15 +21,19 @@ func ParseFile(filepath string) (*graph.Farm, error) {
 	farm := &graph.Farm{
 		Rooms: make(map[string]*graph.Room),
 	}
-	
+
+	var readingLinks bool
 	var IsStart, IsEnd bool
 
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
+		
+		// Skip empty lines and comments (but not commands)
 		if line == "" || (strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "##")) {
 			continue
 		}
 
+		// Handle Commands
 		if line == "##start" {
 			IsStart = true
 			continue
@@ -35,3 +42,14 @@ func ParseFile(filepath string) (*graph.Farm, error) {
 			IsEnd = true
 			continue
 		}
+
+		// Parse Number of Ants (First non-comment line)
+		if farm.Ants == 0 {
+			ants, err := strconv.Atoi(line)
+			if err != nil || ants <= 0 {
+				return nil, errors.New("invalid number of ants")
+			}
+			farm.Ants = ants
+			continue
+		}
+}
