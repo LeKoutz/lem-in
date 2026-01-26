@@ -1,3 +1,3 @@
-module example.com/m/v2
+module lem-in
 
 go 1.21.5
