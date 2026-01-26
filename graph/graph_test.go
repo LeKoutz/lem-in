@@ -8,12 +8,12 @@ func TestNewRoom(t *testing.T) {
 	room := NewRoom(name, x, y)
 
 	if room.Name != name {
-		t.Errorf("expected name %s, got %s, name, room.Name)
+		t.Errorf("expected name %s, got %s, name, room.Name")
 	}
 	if room.X != x || room.Y != y {
-		t.Errorf("expected coordinates (%d, %d), got (%d, %d), x, y, room.X, room.Y)
+		t.Errorf("expected coordinates (%d, %d), got (%d, %d), x, y, room.X, room.Y")
 	}
 	if room.Neighbors == nil {
-		t.Errof("expected Neighbors slice to be initialized, got nil")
+		t.Error("expected Neighbors slice to be initialized, got nil")
 	}
 }
