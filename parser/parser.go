@@ -54,5 +54,20 @@ func ParseFile(filePath string) (*graph.Farm, error) {
 			farm.Ants = ants
 			continue
 		}
-	}
+
+		// Parse Rooms and links
+		if strings.Contains(line, "-") {
+			// link
+			parts := strings.Split(line, "-")
+			if len(parts) != 2 {
+				return nil, errors.New("invalid link format")
+			}
+			room1, ok1 := farm.Rooms[parts[0]] // get first room
+			room2, ok2 := farm.Rooms[parts[1]] // get second room
+			if !ok1 || !ok2 {
+				return nil, errors.New("link references unknown room")
+			}
+			room1.Links = append(room1.Links, room2) // bidirectional link
+			room2.Links = append(room2.Links, room1)
+		}
 }
