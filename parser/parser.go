@@ -32,6 +32,9 @@ func ParseFile(filePath string) (*graph.Farm, error) {
 			continue
 		}
 
+		// store original line for output
+		lines = append(lines, line)
+
 		// Handle Commands
 		if line == "##start" {
 			IsStart = true
