@@ -69,5 +69,35 @@ func ParseFile(filePath string) (*graph.Farm, error) {
 			}
 			room1.Links = append(room1.Links, room2) // bidirectional link
 			room2.Links = append(room2.Links, room1)
-		}
+		} else {
+			// room
+			parts := strings.Fields(line)
+			if len(parts) < 3 {
+				return nil, errors.New("invalid room format")
+			}
+			name := parts[0]
+			if _, exists := farm.Rooms[name]; exists {
+				return nil, errors.New("duplicate room name: " + name)
+			}
+			room := &graph.Room{
+				Name: name,
+			}
+			farm.Rooms[name] = room // add room to farm
+
+			if IsStart {
+				if farm.Start != nil {
+					return nil, errors.New("multiple start rooms defined")
+				}
+				farm.Start = room // set start room
+				IsStart = false
+			} else if IsEnd {
+				if farm.End != nil {
+					return nil, errors.New("multiple end rooms defined")
+				}
+				farm.End = room // set end room
+				IsEnd = false
+			}
+	}
+}
+	return farm, nil
 }
