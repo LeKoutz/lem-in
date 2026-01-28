@@ -99,5 +99,18 @@ func ParseFile(filePath string) (*graph.Farm, error) {
 			}
 	}
 }
+	// Final validations
+	if err := scanner.Err(); err != nil {
+		return nil, err
+	}
+	if farm.Ants == 0 {
+		return nil, errors.New("number of ants not defined")
+	}
+	if farm.Start == nil {
+		return nil, errors.New("start room not defined")
+	}
+	if farm.End == nil {
+		return nil, errors.New("end room not defined")
+	}
 	return farm, nil
 }
