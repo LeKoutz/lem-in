@@ -67,8 +67,8 @@ func ParseFile(filePath string) (*graph.Farm, error) {
 			if !ok1 || !ok2 {
 				return nil, errors.New("link references unknown room")
 			}
-			room1.Links = append(room1.Links, room2) // bidirectional link
-			room2.Links = append(room2.Links, room1)
+			room1.Neighbors = append(room1.Neighbors, room2) // bidirectional link
+			room2.Neighbors = append(room2.Neighbors, room1)
 		} else {
 			// room
 			parts := strings.Fields(line)
