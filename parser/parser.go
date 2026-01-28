@@ -5,7 +5,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
-
+	"errors"
 	"lem-in/graph"
 )
 
@@ -21,8 +21,7 @@ func ParseFile(filePath string) (*graph.Farm, error) {
 	farm := &graph.Farm{
 		Rooms: make(map[string]*graph.Room),
 	}
-
-	var readingLinks bool
+	var lines []string
 	var IsStart, IsEnd bool
 
 	for scanner.Scan() {
@@ -52,4 +51,5 @@ func ParseFile(filePath string) (*graph.Farm, error) {
 			farm.Ants = ants
 			continue
 		}
+	}
 }
