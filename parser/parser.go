@@ -27,7 +27,7 @@ func ParseFile(filePath string) (*graph.Farm, []string, error) {
 		line := strings.TrimSpace(scanner.Text())
 
 		// Skip empty lines and comments (but not commands)
-		if line == "" || (strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "##")) {
+		if line == "" || (strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "##start") && !strings.HasPrefix(line, "##end")) {
 			continue
 		}
 
@@ -55,7 +55,7 @@ func ParseFile(filePath string) (*graph.Farm, []string, error) {
 		}
 
 		// Parse Rooms and links
-		if strings.Contains(line, "-") {
+		if strings.Contains(line, "-") && !strings.Contains(line, " ") {
 			// link
 			parts := strings.Split(line, "-")
 			if len(parts) != 2 {
@@ -71,10 +71,23 @@ func ParseFile(filePath string) (*graph.Farm, []string, error) {
 		} else {
 			// room
 			parts := strings.Fields(line)
-			if len(parts) < 3 {
-				return nil, nil, errors.New("invalid room format")
+			if len(parts) != 3 {
+				return nil, nil, errors.New("invalid room format: room must be 'name X Y'")
 			}
 			name := parts[0]
+			// names cannot start with 'L' or '#' and should not contain '-'
+			if strings.HasPrefix(name, "L") || strings.HasPrefix(name, "#") {
+				return nil, nil, errors.New("invalid room name: " + name)
+			}
+			if strings.Contains(name, "-") {
+				return nil, nil, errors.New("room name cannot contain '-': " + name)
+			}
+			if _, err := strconv.Atoi(parts[1]); err != nil {
+				return nil, nil, errors.New("invalid room format: X must be an integer")
+			}
+			if _, err := strconv.Atoi(parts[2]); err != nil {
+				return nil, nil, errors.New("invalid room format: Y must be an integer")
+			}
 			if _, exists := farm.Rooms[name]; exists {
 				return nil, nil, errors.New("duplicate room name: " + name)
 			}
@@ -82,8 +95,9 @@ func ParseFile(filePath string) (*graph.Farm, []string, error) {
 				Name: name,
 			}
 			farm.Rooms[name] = room // add room to farm
-
-			if IsStart {
+			if IsStart && IsEnd {
+				return nil, nil, errors.New("start and end rooms cannot be the same")
+			} else if IsStart {
 				if farm.Start != nil {
 					return nil, nil, errors.New("multiple start rooms defined")
 				}
