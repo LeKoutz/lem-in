@@ -4,6 +4,7 @@ package graph
 type Room struct {
 	Name      string
 	Neighbors []*Room
+	DistanceFromStart  int
 }
 
 // ant farm
