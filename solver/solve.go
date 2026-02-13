@@ -4,7 +4,7 @@ import (
 	"lem-in/graph"
 )
 
-// FindDistances finds the shortest distances from start to each room in the farm using BFS
+// FindDistances calculates the distances from start to each room in the farm using Breadth-First Search (BFS).
 // DistanceFromStart = -1 means unvisited, otherwise it holds the distance from the start room
 func FindDistances(farm *graph.Farm) {
 	// Set every room as unvisited
@@ -37,27 +37,25 @@ func FindPaths(farm *graph.Farm) [][]*graph.Room {
 		return paths
 	}
 
-	// Use DFS/backtracking from end to start following decreasing distances
-	var dfs func(r *graph.Room, path []*graph.Room)
-	dfs = func(r *graph.Room, path []*graph.Room) {
-		// append current room
-		path = append(path, r)
-		if r == farm.Start {
-			// reverse path to be start->...->end
-			rev := make([]*graph.Room, len(path))
-			for i, room := range path {
-				rev[len(path)-1-i] = room
-			}
-			paths = append(paths, rev)
+	// DFS takes a starting room and a target room and performs a depth-first search recursively
+	// to find the shortest paths between them.
+	// It saves all the paths it finds in the paths variable.
+	var dfs func(startingRoom, targetRoom *graph.Room, path []*graph.Room)
+	dfs = func(startingRoom, targetRoom *graph.Room, path []*graph.Room) {
+		// Append current room
+		path = append(path, startingRoom)
+		if startingRoom == targetRoom {
+			paths = append(paths, path)
 			return
 		}
-		for _, neighbor := range r.Neighbors {
-			if neighbor.DistanceFromStart == r.DistanceFromStart-1 {
-				dfs(neighbor, path)
+		// Only explore neighbors that are one step further from the start
+		for _, neighbor := range startingRoom.Neighbors {
+			if neighbor.DistanceFromStart == startingRoom.DistanceFromStart+1 {
+				dfs(neighbor, targetRoom, path)
 			}
 		}
 	}
 
-	dfs(farm.End, nil)
+	dfs(farm.Start, farm.End, nil)
 	return paths
 }

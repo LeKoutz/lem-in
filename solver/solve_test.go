@@ -47,7 +47,7 @@ func TestFindDistances(t *testing.T) {
 func TestFindPaths(t *testing.T) {
 	testFarm := &graph.Farm{
 		// Create a simple farm that looks like this:
-		// A -- B
+		// A -- B -- E
 		// |    |
 		// C -- D
 		Rooms: map[string]*graph.Room{
@@ -55,6 +55,7 @@ func TestFindPaths(t *testing.T) {
 			"B": {Name: "B"},
 			"C": {Name: "C"},
 			"D": {Name: "D"},
+			"E": {Name: "E"},
 		},
 	}
 
@@ -63,6 +64,7 @@ func TestFindPaths(t *testing.T) {
 	testFarm.Rooms["B"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["D"]}
 	testFarm.Rooms["C"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["D"]}
 	testFarm.Rooms["D"].Neighbors = []*graph.Room{testFarm.Rooms["B"], testFarm.Rooms["C"]}
+	testFarm.Rooms["E"].Neighbors = []*graph.Room{testFarm.Rooms["B"]}
 
 	tests := []struct {
 		name          string
