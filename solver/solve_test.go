@@ -43,3 +43,73 @@ func TestFindDistances(t *testing.T) {
 		t.Errorf("Expected distance from start for D to be 2, got %d", testFarm.Rooms["D"].DistanceFromStart)
 	}
 }
+
+func TestFindPaths(t *testing.T) {
+	testFarm := &graph.Farm{
+		// Create a simple farm that looks like this:
+		// A -- B -- E
+		// |    |
+		// C -- D
+		Rooms: map[string]*graph.Room{
+			"A": {Name: "A"},
+			"B": {Name: "B"},
+			"C": {Name: "C"},
+			"D": {Name: "D"},
+			"E": {Name: "E"},
+		},
+	}
+
+	// Connect rooms
+	testFarm.Rooms["A"].Neighbors = []*graph.Room{testFarm.Rooms["B"], testFarm.Rooms["C"]}
+	testFarm.Rooms["B"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["D"]}
+	testFarm.Rooms["C"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["D"]}
+	testFarm.Rooms["D"].Neighbors = []*graph.Room{testFarm.Rooms["B"], testFarm.Rooms["C"]}
+	testFarm.Rooms["E"].Neighbors = []*graph.Room{testFarm.Rooms["B"]}
+
+	tests := []struct {
+		name          string
+		start         string
+		end           string
+		expectedPaths [][]string
+	}{
+		{
+			name:  "Test 1: A to D",
+			start: "A",
+			end:   "D",
+			expectedPaths: [][]string{
+				{"A", "B", "D"},
+				{"A", "C", "D"},
+			},
+		},
+		{
+			name:  "Test 2: A to C",
+			start: "A",
+			end:   "C",
+			expectedPaths: [][]string{
+				{"A", "C"},
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			testFarm.Start = testFarm.Rooms[test.start]
+			testFarm.End = testFarm.Rooms[test.end]
+			FindDistances(testFarm)
+			paths := FindPaths(testFarm)
+			if len(paths) != len(test.expectedPaths) {
+				t.Errorf("Expected %d paths, got %d", len(test.expectedPaths), len(paths))
+			}
+			for i, expectedPath := range test.expectedPaths {
+				if len(paths[i]) != len(expectedPath) {
+					t.Errorf("Expected path of length %d, got path of length %d", len(expectedPath), len(paths[i]))
+				}
+				for j, expectedRoom := range expectedPath {
+					if paths[i][j].Name != expectedRoom {
+						t.Errorf("Expected room %s in path %d at position %d, got room %s", expectedRoom, i, j, paths[i][j].Name)
+					}
+				}
+			}
+		})
+	}
+}

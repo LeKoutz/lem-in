@@ -4,7 +4,7 @@ import (
 	"lem-in/graph"
 )
 
-// FindDistances finds the shortest distances from start to each room in the farm using BFS
+// FindDistances calculates the distances from start to each room in the farm using Breadth-First Search (BFS).
 // DistanceFromStart = -1 means unvisited, otherwise it holds the distance from the start room
 func FindDistances(farm *graph.Farm) {
 	// Set every room as unvisited
@@ -27,4 +27,35 @@ func FindDistances(farm *graph.Farm) {
 			}
 		}
 	}
+}
+
+// FindPaths finds the shortest paths from start to end using the distances calculated by FindDistances
+func FindPaths(farm *graph.Farm) [][]*graph.Room {
+	var paths [][]*graph.Room
+
+	if farm == nil || farm.Start == nil || farm.End == nil {
+		return paths
+	}
+
+	// DFS takes a starting room and a target room and performs a depth-first search recursively
+	// to find the shortest paths between them.
+	// It saves all the paths it finds in the paths variable.
+	var dfs func(startingRoom, targetRoom *graph.Room, path []*graph.Room)
+	dfs = func(startingRoom, targetRoom *graph.Room, path []*graph.Room) {
+		// Append current room
+		path = append(path, startingRoom)
+		if startingRoom == targetRoom {
+			paths = append(paths, path)
+			return
+		}
+		// Only explore neighbors that are one step further from the start
+		for _, neighbor := range startingRoom.Neighbors {
+			if neighbor.DistanceFromStart == startingRoom.DistanceFromStart+1 {
+				dfs(neighbor, targetRoom, path)
+			}
+		}
+	}
+
+	dfs(farm.Start, farm.End, nil)
+	return paths
 }
