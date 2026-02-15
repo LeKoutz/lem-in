@@ -5,6 +5,7 @@ type Room struct {
 	Name      string
 	Neighbors []*Room
 	DistanceFromStart  int
+	Used bool
 }
 
 // ant farm

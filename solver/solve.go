@@ -4,6 +4,7 @@ import (
 	"lem-in/graph"
 	"math"
 	"sort"
+	"fmt"
 	"strings"
 )
 
@@ -24,7 +25,7 @@ func FindDistances(farm *graph.Farm) {
 		current := queue[0]
 		queue = queue[1:]
 		for _, neighbor := range current.Neighbors {
-			if neighbor.DistanceFromStart == -1 {
+			if neighbor.DistanceFromStart == -1 && !neighbor.Used {
 				neighbor.DistanceFromStart = current.DistanceFromStart + 1
 				queue = append(queue, neighbor)
 			}
@@ -181,4 +182,29 @@ func DistributeAnts(paths [][]*graph.Room, totalAnts int) []int {
 		counts[bestPath]++
 	}
 	return counts
+}
+
+func PrintPaths(paths [][]*graph.Room, counts []int) {
+	// Group Ant IDs
+	pathAnts := make([][]int, len(paths))
+	nextID := 1
+	for i, c := range counts {
+		for j := 0; j < c; j++ {
+			pathAnts[i] = append(pathAnts[i], nextID)
+			nextID++
+		}
+	}
+	
+	for turn := 1;; turn++ {
+		var moves []string
+		for i, path := range paths {
+			for _, ant := range pathAnts[i] {
+				moves = append(moves, fmt.Sprintf("%d-%s", ant, path[0].Name))
+			}
+		}
+		if len(moves) == 0 {
+			break
+		}
+		fmt.Println(strings.Join(moves, " "))
+	}
 }
