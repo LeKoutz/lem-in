@@ -1,10 +1,10 @@
 package solver
 
 import (
+	"fmt"
 	"lem-in/graph"
 	"math"
 	"sort"
-	"fmt"
 	"strings"
 )
 
@@ -183,25 +183,45 @@ func DistributeAnts(paths [][]*graph.Room, totalAnts int) []int {
 	}
 	return counts
 }
-
 func PrintPaths(paths [][]*graph.Room, counts []int) {
-	// Group Ant IDs
-	pathAnts := make([][]int, len(paths))
-	nextID := 1
-	for i, c := range counts {
-		for j := 0; j < c; j++ {
-			pathAnts[i] = append(pathAnts[i], nextID)
-			nextID++
-		}
-	}
-	
-	for turn := 1;; turn++ {
+	var active []*graph.Ant
+	antID := 1
+
+	for {
 		var moves []string
-		for i, path := range paths {
-			for _, ant := range pathAnts[i] {
-				moves = append(moves, fmt.Sprintf("%d-%s", ant, path[0].Name))
+		// 1. Move existing ants forward
+		for _, ant := range active {
+			ant.Pos++
+			moves = append(moves, fmt.Sprintf("L%d-%s", ant.ID, ant.Path[ant.Pos].Name))
+		}
+
+		// 2. Clear ants that finished
+		var nextActive []*graph.Ant
+		for _, ant := range active {
+			if ant.Pos < len(ant.Path)-1 {
+				nextActive = append(nextActive, ant)
 			}
 		}
+		active = nextActive
+
+		// 3. Send new ants
+		for i, c := range counts {
+			if c > 0 {
+				newAnt := &graph.Ant{
+					ID:   antID,
+					Path: paths[i],
+					Pos:  1,
+				}
+				moves = append(moves, fmt.Sprintf("L%d-%s", newAnt.ID, newAnt.Path[1].Name))
+				// If the path is longer than just Start -> End, track it for the next turn
+				if len(newAnt.Path) > 2 {
+					active = append(active, newAnt)
+				}
+				counts[i]--
+				antID++
+			}
+		}
+		// If no moves were made this turn, everyone has arrived
 		if len(moves) == 0 {
 			break
 		}
