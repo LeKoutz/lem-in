@@ -165,3 +165,20 @@ func CalculateTurnsForSet(paths [][]*graph.Room, counts []int) int {
 	return maxTurns
 }
 
+func DistributeAnts(paths [][]*graph.Room, totalAnts int) []int {
+	if len(paths) == 0 {
+		return nil
+	}
+	counts := make([]int, len(paths))
+	for i := 0; i < totalAnts; i++ {
+		bestPath := 0
+		for j := 1; j < len(paths); j++ {
+			// Score = Length of path + ants on path
+			if len(paths[j])+counts[j] < len(paths[bestPath])+counts[bestPath] {
+				bestPath = j
+			}
+		}
+		counts[bestPath]++
+	}
+	return counts
+}
