@@ -59,3 +59,29 @@ func FindPaths(farm *graph.Farm) [][]*graph.Room {
 	dfs(farm.Start, farm.End, nil)
 	return paths
 }
+
+// AssignPaths assigns paths to ants based on the shortest time to complete the path.
+// It follows the formula: time = path length + assigned ants on that path.
+func AssignPaths(paths [][]*graph.Room, antsNum int) ([]*graph.Ant, []int) {
+	if len(paths) == 0 || antsNum <= 0 {
+		return nil, nil
+	}
+	// assignedAntsLog keeps track of how many ants are assigned to each path
+	assignedAntsLog := make([]int, len(paths))
+	var ants []*graph.Ant
+	for i := 1; i <= antsNum; i++ {
+		bestPathIndex := 0
+		for j := 1; j < len(paths); j++ {
+			if len(paths[j])+assignedAntsLog[j] < len(paths[bestPathIndex])+assignedAntsLog[bestPathIndex] {
+				bestPathIndex = j
+			}
+		}
+		assignedAntsLog[bestPathIndex]++
+		ant := &graph.Ant{
+			ID:   i,
+			Path: paths[bestPathIndex],
+		}
+		ants = append(ants, ant)
+	}
+	return ants, assignedAntsLog
+}

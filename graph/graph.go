@@ -14,3 +14,8 @@ type Farm struct {
 	Start *Room
 	End   *Room
 }
+
+type Ant struct {
+	ID   int
+	Path []*Room
+}

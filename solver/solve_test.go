@@ -113,3 +113,45 @@ func TestFindPaths(t *testing.T) {
 		})
 	}
 }
+
+func TestAssignPaths(t *testing.T) {
+	examplePaths := [][]*graph.Room{
+		{{Name: "A"}, {Name: "B"}, {Name: "D"}},
+		{{Name: "A"}, {Name: "C"}, {Name: "D"}},
+	}
+	tests := []struct {
+		name     string
+		antsNum  int
+		expected []int
+	}{
+		{
+			name:     "Test 1: 3 ants 2 paths",
+			antsNum:  3,
+			expected: []int{2, 1},
+		},
+		{
+			name:     "Test 2: 4 ants 2 paths",
+			antsNum:  4,
+			expected: []int{2, 2},
+		},
+		{
+			name:     "Test 3: 5 ants 2 paths",
+			antsNum:  5,
+			expected: []int{3, 2},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			ants, assignedAntsLog := AssignPaths(examplePaths, test.antsNum)
+			if len(ants) != test.antsNum {
+				t.Errorf("Expected %d ants, got %d", test.antsNum, len(ants))
+			}
+			for i, expectedCount := range test.expected {
+				if assignedAntsLog[i] != expectedCount {
+					t.Errorf("Expected %d ants assigned to path %d, got %d", expectedCount, i, assignedAntsLog[i])
+				}
+			}
+		})
+	}
+}
