@@ -44,10 +44,10 @@ func TestFindDistances(t *testing.T) {
 	}
 }
 
-func TestFindPaths(t *testing.T) {
+func TestFindPathsEqualPaths(t *testing.T) {
 	testFarm := &graph.Farm{
 		// Create a simple farm that looks like this:
-		// A -- B -- E
+		// A -- B
 		// |    |
 		// C -- D
 		Rooms: map[string]*graph.Room{
@@ -55,7 +55,6 @@ func TestFindPaths(t *testing.T) {
 			"B": {Name: "B"},
 			"C": {Name: "C"},
 			"D": {Name: "D"},
-			"E": {Name: "E"},
 		},
 	}
 
@@ -64,53 +63,84 @@ func TestFindPaths(t *testing.T) {
 	testFarm.Rooms["B"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["D"]}
 	testFarm.Rooms["C"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["D"]}
 	testFarm.Rooms["D"].Neighbors = []*graph.Room{testFarm.Rooms["B"], testFarm.Rooms["C"]}
-	testFarm.Rooms["E"].Neighbors = []*graph.Room{testFarm.Rooms["B"]}
 
-	tests := []struct {
-		name          string
-		start         string
-		end           string
-		expectedPaths [][]string
-	}{
-		{
-			name:  "Test 1: A to D",
-			start: "A",
-			end:   "D",
-			expectedPaths: [][]string{
-				{"A", "B", "D"},
-				{"A", "C", "D"},
-			},
-		},
-		{
-			name:  "Test 2: A to C",
-			start: "A",
-			end:   "C",
-			expectedPaths: [][]string{
-				{"A", "C"},
-			},
+	testFarm.Start = testFarm.Rooms["A"]
+	testFarm.End = testFarm.Rooms["D"]
+
+	paths := FindPaths(testFarm)
+	expectedPaths := [][]string{
+		{"A", "B", "D"},
+		{"A", "C", "D"},
+	}
+
+	if len(paths) != len(expectedPaths) {
+		t.Errorf("Expected %d paths, got %d", len(expectedPaths), len(paths))
+	}
+
+	for i, expectedPath := range expectedPaths {
+		if len(paths[i]) != len(expectedPath) {
+			t.Errorf("Expected path of length %d, got path of length %d", len(expectedPath), len(paths[i]))
+		}
+		for j, expectedRoom := range expectedPath {
+			if paths[i][j].Name != expectedRoom {
+				t.Errorf("Expected room %s in path %d at position %d, got room %s", expectedRoom, i, j, paths[i][j].Name)
+			}
+		}
+	}
+}
+
+// This test checks that the algorithm can find paths of different lengths and not just shortest paths.
+func TestFindPathsUnequalPaths(t *testing.T) {
+	testFarm := &graph.Farm{
+		// Create a simple farm that looks like this:
+		// A -- B -- E -- Z
+		// |    		  |
+		// C -- D -- F -- G
+		// Start A, End E
+		Rooms: map[string]*graph.Room{
+			"A": {Name: "A"},
+			"B": {Name: "B"},
+			"C": {Name: "C"},
+			"D": {Name: "D"},
+			"E": {Name: "E"},
+			"F": {Name: "F"},
+			"G": {Name: "G"},
+			"Z": {Name: "Z"},
 		},
 	}
 
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			testFarm.Start = testFarm.Rooms[test.start]
-			testFarm.End = testFarm.Rooms[test.end]
-			FindDistances(testFarm)
-			paths := FindPaths(testFarm)
-			if len(paths) != len(test.expectedPaths) {
-				t.Errorf("Expected %d paths, got %d", len(test.expectedPaths), len(paths))
+	// Connect rooms
+	testFarm.Rooms["A"].Neighbors = []*graph.Room{testFarm.Rooms["B"], testFarm.Rooms["C"]}
+	testFarm.Rooms["B"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["E"]}
+	testFarm.Rooms["C"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["D"]}
+	testFarm.Rooms["D"].Neighbors = []*graph.Room{testFarm.Rooms["C"], testFarm.Rooms["F"]}
+	testFarm.Rooms["E"].Neighbors = []*graph.Room{testFarm.Rooms["B"], testFarm.Rooms["Z"]}
+	testFarm.Rooms["F"].Neighbors = []*graph.Room{testFarm.Rooms["D"], testFarm.Rooms["G"]}
+	testFarm.Rooms["G"].Neighbors = []*graph.Room{testFarm.Rooms["F"], testFarm.Rooms["Z"]}
+	testFarm.Rooms["Z"].Neighbors = []*graph.Room{testFarm.Rooms["E"], testFarm.Rooms["G"]}
+
+	testFarm.Start = testFarm.Rooms["A"]
+	testFarm.End = testFarm.Rooms["E"]
+
+	paths := FindPaths(testFarm)
+	expectedPaths := [][]string{
+		{"A", "B", "E"},
+		{"A", "C", "D", "F", "G", "Z", "E"},
+	}
+
+	if len(paths) != len(expectedPaths) {
+		t.Errorf("Expected %d paths, got %d", len(expectedPaths), len(paths))
+	}
+
+	for i, expectedPath := range expectedPaths {
+		if len(paths[i]) != len(expectedPath) {
+			t.Errorf("Expected path of length %d, got path of length %d", len(expectedPath), len(paths[i]))
+		}
+		for j, expectedRoom := range expectedPath {
+			if paths[i][j].Name != expectedRoom {
+				t.Errorf("Expected room %s in path %d at position %d, got room %s", expectedRoom, i, j, paths[i][j].Name)
 			}
-			for i, expectedPath := range test.expectedPaths {
-				if len(paths[i]) != len(expectedPath) {
-					t.Errorf("Expected path of length %d, got path of length %d", len(expectedPath), len(paths[i]))
-				}
-				for j, expectedRoom := range expectedPath {
-					if paths[i][j].Name != expectedRoom {
-						t.Errorf("Expected room %s in path %d at position %d, got room %s", expectedRoom, i, j, paths[i][j].Name)
-					}
-				}
-			}
-		})
+		}
 	}
 }
 
@@ -146,7 +176,6 @@ func TestFindPathsWithBottleneck(t *testing.T) {
 	testFarm.Start = testFarm.Rooms["A"]
 	testFarm.End = testFarm.Rooms["X"]
 
-	FindDistances(testFarm)
 	paths := FindPaths(testFarm)
 	expectedPath1 := []string{"A", "B", "E", "F", "X"}
 	expectedPath2 := []string{"A", "C", "D", "F", "X"}
