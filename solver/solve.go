@@ -29,31 +29,34 @@ func FindDistances(farm *graph.Farm) {
 	}
 }
 
-// FindPaths finds the shortest paths from start to end using the distances calculated by FindDistances
+// FindPaths finds all the paths from start to end using Depth-First Search (DFS) recursively
 func FindPaths(farm *graph.Farm) [][]*graph.Room {
 	var paths [][]*graph.Room
+	visited := make(map[*graph.Room]bool) // Track visited rooms to avoid cycles
 
 	if farm == nil || farm.Start == nil || farm.End == nil {
 		return paths
 	}
 
-	// DFS takes a starting room and a target room and performs a depth-first search recursively
-	// to find the shortest paths between them.
+	// DFS takes a starting room and starts exploring all neighbors until it finds the targetRoom
 	// It saves all the paths it finds in the paths variable.
 	var dfs func(startingRoom, targetRoom *graph.Room, path []*graph.Room)
 	dfs = func(startingRoom, targetRoom *graph.Room, path []*graph.Room) {
-		// Append current room
 		path = append(path, startingRoom)
+		visited[startingRoom] = true
+		// If we find the target room, save the path
 		if startingRoom == targetRoom {
-			paths = append(paths, path)
-			return
+			cp := make([]*graph.Room, len(path))
+			copy(cp, path)
+			paths = append(paths, cp)
 		}
-		// Only explore neighbors that are one step further from the start
+		// Explore all neighbors that are not already visited
 		for _, neighbor := range startingRoom.Neighbors {
-			if neighbor.DistanceFromStart == startingRoom.DistanceFromStart+1 {
+			if !visited[neighbor] {
 				dfs(neighbor, targetRoom, path)
 			}
 		}
+		visited[startingRoom] = false // unmark on backtrack
 	}
 
 	dfs(farm.Start, farm.End, nil)
