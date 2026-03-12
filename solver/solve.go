@@ -3,6 +3,7 @@ package solver
 import (
 	"lem-in/graph"
 	"sort"
+	"strings"
 )
 
 // FindDistances calculates the distances from start to each room in the farm using Breadth-First Search (BFS).
@@ -75,6 +76,7 @@ func FilterDisjointPaths(paths [][]*graph.Room) [][][]*graph.Room {
 	})
 
 	var pathSets [][][]*graph.Room
+	seen := make(map[string]bool) // Track seen path sets for deduplication
 
 	for startIndex := range sorted {
 		used := make(map[*graph.Room]bool) // Track used rooms
@@ -102,8 +104,29 @@ func FilterDisjointPaths(paths [][]*graph.Room) [][][]*graph.Room {
 			}
 		}
 		// Save set
-		pathSets = append(pathSets, pathSet)
+		key := CreatePathSetKey(pathSet)
+		if !seen[key] {
+			seen[key] = true
+			pathSets = append(pathSets, pathSet)
+		}
 	}
 
 	return pathSets
+}
+
+// Creates a unique string key for a set of paths in format: "room1->room2->room3|room4->room5->room6".
+// It is used for deduplication.
+func CreatePathSetKey(pathSet [][]*graph.Room) string {
+	var key string
+	var names []string
+	for _, path := range pathSet {
+		var rooms []string
+		for _, room := range path {
+			rooms = append(rooms, room.Name)
+		}
+		names = append(names, strings.Join(rooms, "->"))
+	}
+	sort.Strings(names) // Sort to ensure same sets have the same key regardless of order
+	key = strings.Join(names, "|")
+	return key
 }
