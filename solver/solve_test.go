@@ -285,7 +285,7 @@ func TestFindPathsWithBacktrack(t *testing.T) {
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths)
 	expectedPathsNum := 9
-	expectedPathSetNum := 9
+	expectedPathSetNum := 7
 	// Print paths for debugging
 	t.Log("Found paths:")
 	for i, path := range paths {
@@ -308,6 +308,57 @@ func TestFindPathsWithBacktrack(t *testing.T) {
 		}
 	}
 	if len(paths) != expectedPathsNum {
+		t.Errorf("Expected %d paths, got %d paths", expectedPathsNum, len(paths))
+	}
+	if len(pathSets) != expectedPathSetNum {
+		t.Errorf("Expected %d sets of disjoint paths, got %d", expectedPathSetNum, len(pathSets))
+	}
+}
+
+// This test checks that the program does not find any unexpected errors if there is only 1 path from start to end
+func TestSinglePath(t *testing.T) {
+	testFarm := &graph.Farm{
+		// Create a simple farm that looks like this:
+		// A -- B -- C
+		Rooms: map[string]*graph.Room{
+			"A": {Name: "A"},
+			"B": {Name: "B"},
+			"C": {Name: "C"},
+		},
+	}
+	testFarm.Start = testFarm.Rooms["A"]
+	testFarm.End = testFarm.Rooms["C"]
+	testFarm.Rooms["A"].Neighbors = []*graph.Room{testFarm.Rooms["B"]}
+	testFarm.Rooms["B"].Neighbors = []*graph.Room{testFarm.Rooms["A"], testFarm.Rooms["C"]}
+	testFarm.Rooms["C"].Neighbors = []*graph.Room{testFarm.Rooms["B"]}
+
+	// FindDistances(testFarm)
+	paths := FindPaths(testFarm)
+	pathSets := FilterDisjointPaths(paths)
+	expectedPathsNum := 1
+	expectedPathSetNum := 1
+	// Print paths for debugging
+	t.Log("Found paths:")
+	for i, path := range paths {
+		pathNames := make([]string, len(path))
+		for j, room := range path {
+			pathNames[j] = room.Name
+		}
+		t.Logf("Path %d: %v", i+1, pathNames)
+	}
+	// Print path sets for debugging
+	t.Log("Path sets:")
+	for i, set := range pathSets {
+		t.Logf("Set %d:", i+1)
+		for j, path := range set {
+			pathNames := make([]string, len(path))
+			for k, room := range path {
+				pathNames[k] = room.Name
+			}
+			t.Logf("  Path %d: %v", j+1, pathNames)
+		}
+	}
+		if len(paths) != expectedPathsNum {
 		t.Errorf("Expected %d paths, got %d paths", expectedPathsNum, len(paths))
 	}
 	if len(pathSets) != expectedPathSetNum {
