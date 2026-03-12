@@ -80,10 +80,12 @@ func FilterDisjointPaths(paths [][]*graph.Room) [][][]*graph.Room {
 		used := make(map[*graph.Room]bool) // Track used rooms
 		var pathSet [][]*graph.Room        // Store paths selected for this set
 
-		for i := startIndex; i < len(sorted); i++ {
+		// Circular iteration. Start from startIndex and wrap around to the beginning of the sorted list.
+		// Example: If we have 5 paths and startIndex is 3, we will check paths in this order: 3, 4, 0, 1, 2
+		for offset := 0; offset < len(sorted); offset++ {
+			i := (startIndex + offset) % len(sorted)
 			path := sorted[i]
 			conflict := false
-
 			// Check if any rooms except start and end are already used
 			for j := 1; j < len(path)-1; j++ {
 				if used[path[j]] {
