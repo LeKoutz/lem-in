@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
-	"lem-in/graph"
 	"lem-in/parser"
+	"lem-in/solver"
 	"os"
 )
 
@@ -19,22 +19,24 @@ func main() {
 		fmt.Println("ERROR: invalid data format:", err)
 		return
 	}
-
-	// pathfinding
-	paths := Solve(farm) // this will be called from a separate file (solver.go)
+	// Find all paths from start to end
+	paths := solver.FindPaths(farm) 
 	if len(paths) == 0 {
 		fmt.Println("ERROR: No paths found")
 		return
 	}
+	// Separate paths into disjoint pathsets
+	disjointPaths := solver.FilterDisjointPaths(paths)
+	
+	// Find the best pathset
+	bestPathSet, bestCounts := solver.FindBestPathset(disjointPaths, farm.Ants)
 
-	// print lines
+	// Print lines
 	for _, line := range lines {
 		fmt.Println(line)
 	}
-	fmt.Println() // empty line
+	fmt.Println()
+	// Print solution
+	solver.PrintPaths(bestPathSet, bestCounts)
 }
 
-// Solve function to allow compilation
-func Solve(farm *graph.Farm) [][]string {
-	return [][]string{{"placeholder"}}
-}

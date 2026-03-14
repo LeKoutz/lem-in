@@ -1,7 +1,8 @@
-package solver	
+package solver
 
 import (
 	"lem-in/graph"
+	"math"
 	"sort"
 	"strings"
 )
@@ -130,3 +131,37 @@ func CreatePathSetKey(pathSet [][]*graph.Room) string {
 	key = strings.Join(names, "|")
 	return key
 }
+
+// FindBestPathset takes all the sets of disjoint paths and finds the one that can move all ants from start to end in the least number of turns.
+func FindBestPathset(pathSets [][][]*graph.Room, TotalAnts int) ([][]*graph.Room, []int) {
+	bestTurns := math.MaxInt
+	var bestPaths [][]*graph.Room
+	var bestCounts []int
+	for _, set := range pathSets {
+		counts := DistributeAnts(set, TotalAnts)
+		turns := CalculateTurnsForSet(set, counts)
+		if turns < bestTurns {
+			bestTurns = turns
+			bestPaths = set
+			bestCounts = counts
+		}
+	}
+	return bestPaths, bestCounts
+}
+
+// CalculateTurnsForSet calculates how many turns it would take for all ants to reach the end for a given pathSet
+// and the counts calculated by DistributeAnts().
+func CalculateTurnsForSet(paths [][]*graph.Room, counts []int) int {
+	if len(paths) == 0 {
+		return 0
+	}
+	maxTurns := 0
+	for i, p := range paths {
+		turns := len(p) + counts[i] - 2
+		if turns > maxTurns {
+			maxTurns = turns
+		}
+	}
+	return maxTurns
+}
+
