@@ -166,6 +166,9 @@ func CalculateTurnsForSet(paths [][]*graph.Room, counts []int) int {
 	return maxTurns
 }
 
+// DistributeAnts takes a set of paths and the total number of ants, and distributes the ants across the paths
+// in a way that minimizes the total number of turns needed for all ants to reach the end.
+// Formula: Score = Length of path + ants on path. We always assign the next ant to the path with the lowest score.
 func DistributeAnts(paths [][]*graph.Room, totalAnts int) []int {
 	if len(paths) == 0 {
 		return nil
@@ -183,6 +186,8 @@ func DistributeAnts(paths [][]*graph.Room, totalAnts int) []int {
 	}
 	return counts
 }
+
+// PrintPaths prints the moves for each turn, showing which ants are moving on which paths.
 func PrintPaths(paths [][]*graph.Room, counts []int) {
 	var active []*graph.Ant
 	antID := 1
