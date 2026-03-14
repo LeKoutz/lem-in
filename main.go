@@ -26,7 +26,7 @@ func main() {
 		return
 	}
 	// Separate paths into disjoint pathsets
-	disjointPaths := solver.FilterDisjointPaths(paths)
+	disjointPaths := solver.FilterDisjointPaths(paths, len(farm.End.Neighbors))
 	
 	// Find the best pathset
 	bestPathSet, bestCounts := solver.FindBestPathset(disjointPaths, farm.Ants)
