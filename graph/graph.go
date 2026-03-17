@@ -5,6 +5,7 @@ type Room struct {
 	Name      string
 	Neighbors []*Room
 	DistanceFromStart  int
+	Used bool
 }
 
 // ant farm
@@ -13,4 +14,9 @@ type Farm struct {
 	Rooms map[string]*Room
 	Start *Room
 	End   *Room
+}
+type Ant struct {
+    ID   int
+    Path []*Room
+    Pos  int
 }
