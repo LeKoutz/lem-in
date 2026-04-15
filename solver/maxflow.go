@@ -103,3 +103,69 @@ func ExtractPaths(flowgraph *graph.FlowGraph) [][]*graph.Room {
 	dfs(current, flowgraph.End, path, &paths, visited)
 	return paths
 }
+
+// AugmentFlow pushes flow through the given edge by setting its capacity to 0 and the reverse edge's capacity to 1, marking it as augmented and the reverse edge as not augmented.
+func AugmentFlow(edge *graph.FlowEdge) {
+	edge.Capacity = 0
+	edge.Reverse.Capacity = 1
+	edge.IsAugmented = true
+	edge.Reverse.IsAugmented = false
+}
+
+// FindPathsMaxFlow is the main lem-in solver function.
+// It builds the flow graph from the farm. It uses BFS to find a path in the flow graph.
+// When a path is found, it pushes flow through that path (augmenting it) and then extracts the current set of paths from the residual graph.
+// After extraction, it evaluates the number of turns required for the current set to move all ants and keeps track of the best set of paths found so far.
+// It stops when no more paths can be found and returns the set of paths that yields the minimum number of turns.
+func FindPathsMaxFlow(farm *graph.Farm) ([][]*graph.Room, []int) {
+	// Build the flow graph from the farm
+	flowGraph := BuildFlowGraph(farm)
+	var bestPaths [][]*graph.Room
+	bestTurns := math.MaxInt
+	var bestCounts []int
+	iteration := 0
+	for {
+		iteration++
+		parent := make(map[*graph.FlowNode]*graph.FlowEdge)
+		queue := []*graph.FlowNode{flowGraph.Start}
+		visited := map[*graph.FlowNode]bool{flowGraph.Start: true}
+		found := false
+		// BFS to find a path
+		for len(queue) > 0 && !found {
+			current := queue[0]
+			queue = queue[1:]
+			for _, edge := range current.Edges {
+				if edge.Capacity > 0 && !visited[edge.To] {
+					visited[edge.To] = true
+					parent[edge.To] = edge
+					queue = append(queue, edge.To)
+
+					if edge.To == flowGraph.End {
+						found = true
+						break
+					}
+				}
+			}
+		}
+		if !found {
+			break
+		}
+		// Augment the path (push flow)
+		for node := flowGraph.End; node != flowGraph.Start; {
+			edge := parent[node]
+			AugmentFlow(edge)
+			node = edge.Reverse.To
+		}
+		// Extract paths from the residual graph after augmentation
+		currentPaths := ExtractPaths(flowGraph)
+		// Evaluate
+		counts := DistributeAnts(currentPaths, farm.Ants)
+		turns := CalculateTurnsForSet(currentPaths, counts)
+		if turns < bestTurns {
+			bestTurns = turns
+			bestPaths = currentPaths
+			bestCounts = counts
+		}
+	}
+	return bestPaths, bestCounts
+}
