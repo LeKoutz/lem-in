@@ -19,18 +19,12 @@ func main() {
 		fmt.Println("ERROR: invalid data format:", err)
 		return
 	}
-	// Find all paths from start to end
-	paths := solver.FindPaths(farm) 
-	if len(paths) == 0 {
-		fmt.Println("ERROR: No paths found")
+	// Max flow logic
+	bestPathSet, bestCounts := solver.FindPathsMaxFlow(farm)
+	if len(bestPathSet) == 0 {
+		fmt.Fprint(os.Stderr, "ERROR: no paths found")
 		return
 	}
-	// Separate paths into disjoint pathsets
-	disjointPaths := solver.FilterDisjointPaths(paths, len(farm.End.Neighbors))
-	
-	// Find the best pathset
-	bestPathSet, bestCounts := solver.FindBestPathset(disjointPaths, farm.Ants)
-
 	// Print lines
 	for _, line := range lines {
 		fmt.Println(line)
@@ -39,4 +33,3 @@ func main() {
 	// Print solution
 	solver.PrintPaths(bestPathSet, bestCounts)
 }
-
