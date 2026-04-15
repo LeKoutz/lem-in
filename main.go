@@ -9,20 +9,20 @@ import (
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Println("Usage: go run . <filename>")
+		fmt.Fprintf(os.Stderr, "Usage: go run . <filename>\n")
 		return
 	}
 
 	// parse data
 	farm, lines, err := parser.ParseFile(os.Args[1])
 	if err != nil {
-		fmt.Println("ERROR: invalid data format:", err)
+		fmt.Fprintf(os.Stderr, "ERROR: invalid data format: %v\n", err)
 		return
 	}
 	// Max flow logic
 	bestPathSet, bestCounts := solver.FindPathsMaxFlow(farm)
 	if len(bestPathSet) == 0 {
-		fmt.Fprint(os.Stderr, "ERROR: no paths found")
+		fmt.Fprint(os.Stderr, "ERROR: no paths found\n")
 		return
 	}
 	// Print lines
