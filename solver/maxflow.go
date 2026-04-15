@@ -67,3 +67,39 @@ func AddFlowEdge(from, to *graph.FlowNode) {
 	from.Edges = append(from.Edges, forward)
 	to.Edges = append(to.Edges, backward)
 }
+
+// ExtractPaths creates a list of paths by following edges that are marked as augmented in the flow graph.
+// It follows only forward edges that have been augmented (capacity set to 0) and ignores reverse edges.
+func ExtractPaths(flowgraph *graph.FlowGraph) [][]*graph.Room {
+	var paths [][]*graph.Room
+	current := flowgraph.Start
+	end := flowgraph.End
+	path := []*graph.Room{current.Room}
+	visited := map[*graph.FlowNode]bool{
+		flowgraph.Start: true,
+	}
+	// DFS function to explore the flow graph and extract paths
+	var dfs func(currentNode, endNode *graph.FlowNode, path []*graph.Room, paths *[][]*graph.Room, visited map[*graph.FlowNode]bool)
+	dfs = func(currentNode, endNode *graph.FlowNode, path []*graph.Room, paths *[][]*graph.Room, visited map[*graph.FlowNode]bool) {
+		if currentNode == endNode {
+			*paths = append(*paths, path)
+			return
+		}
+		for _, edge := range currentNode.Edges {
+			if edge.IsAugmented && !edge.IsReverse && !visited[edge.To] { // Follow only edges that have been augmented
+				visited[edge.To] = true
+				var pathCopy []*graph.Room
+				// We append only the room corresponding to the "in" node, not the "out" node, to avoid duplicates in the path
+				if edge.To == flowgraph.InNode[edge.To.Room] {
+					pathCopy = append(append([]*graph.Room{}, path...), edge.To.Room)
+					visited[edge.To] = false
+				} else {
+					pathCopy = append([]*graph.Room{}, path...)
+				}
+				dfs(edge.To, end, pathCopy, paths, visited)
+			}
+		}
+	}
+	dfs(current, flowgraph.End, path, &paths, visited)
+	return paths
+}
