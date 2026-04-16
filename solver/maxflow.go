@@ -92,11 +92,11 @@ func ExtractPaths(flowgraph *graph.FlowGraph) [][]*graph.Room {
 				// We append only the room corresponding to the "in" node, not the "out" node, to avoid duplicates in the path
 				if edge.To == flowgraph.InNode[edge.To.Room] {
 					pathCopy = append(append([]*graph.Room{}, path...), edge.To.Room)
-					visited[edge.To] = false
 				} else {
 					pathCopy = append([]*graph.Room{}, path...)
 				}
 				dfs(edge.To, end, pathCopy, paths, visited)
+				visited[edge.To] = false
 			}
 		}
 	}
