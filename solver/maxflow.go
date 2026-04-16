@@ -123,9 +123,7 @@ func FindPathsMaxFlow(farm *graph.Farm) ([][]*graph.Room, []int) {
 	var bestPaths [][]*graph.Room
 	bestTurns := math.MaxInt
 	var bestCounts []int
-	iteration := 0
 	for {
-		iteration++
 		parent := make(map[*graph.FlowNode]*graph.FlowEdge)
 		queue := []*graph.FlowNode{flowGraph.Start}
 		visited := map[*graph.FlowNode]bool{flowGraph.Start: true}
