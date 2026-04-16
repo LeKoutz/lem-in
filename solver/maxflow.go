@@ -2,7 +2,6 @@ package solver
 
 import (
 	"lem-in/graph"
-	"math"
 )
 
 // BuildFlowGraph constructs a flow graph from the given farm.
@@ -13,7 +12,6 @@ func BuildFlowGraph(farm *graph.Farm) *graph.FlowGraph {
 		InNode:  make(map[*graph.Room]*graph.FlowNode),
 		OutNode: make(map[*graph.Room]*graph.FlowNode),
 	}
-	var capacity int
 	// Create In and Out nodes for each room and connect them
 	for _, room := range farm.Rooms {
 		in := &graph.FlowNode{
@@ -26,12 +24,7 @@ func BuildFlowGraph(farm *graph.Farm) *graph.FlowGraph {
 		}
 		flowGraph.InNode[room] = in
 		flowGraph.OutNode[room] = out
-		if room == farm.Start {
-			capacity = math.MaxInt
-		} else {
-			capacity = 1
-		}
-		AddFlowEdge(flowGraph.InNode[room], flowGraph.OutNode[room], capacity)
+		AddFlowEdge(flowGraph.InNode[room], flowGraph.OutNode[room])
 	}
 	// Helper struct and map to track checked pairs of rooms to avoid adding duplicate edges
 	type pair struct {
@@ -47,13 +40,8 @@ func BuildFlowGraph(farm *graph.Farm) *graph.FlowGraph {
 			// Mark this pair as checked to avoid adding duplicate edges
 			checked[pair{room, neighbor}] = true
 			checked[pair{neighbor, room}] = true
-			if room == farm.Start {
-				capacity = math.MaxInt
-			} else {
-				capacity = 1
-			}
-			AddFlowEdge(flowGraph.OutNode[room], flowGraph.InNode[neighbor], capacity)
-			AddFlowEdge(flowGraph.OutNode[neighbor], flowGraph.InNode[room], 1)
+			AddFlowEdge(flowGraph.OutNode[room], flowGraph.InNode[neighbor])
+			AddFlowEdge(flowGraph.OutNode[neighbor], flowGraph.InNode[room])
 		}
 	}
 	// Set the start and end nodes in the flow graph
@@ -62,11 +50,11 @@ func BuildFlowGraph(farm *graph.Farm) *graph.FlowGraph {
 	return flowGraph
 }
 
-// AddFlowEdge adds a directed edge from 'from' to 'to' with given capacity and a reverse edge with capacity 0.
-func AddFlowEdge(from, to *graph.FlowNode, capacity int) {
+// AddFlowEdge adds a directed edge from 'from' to 'to' with capacity 1 and a reverse edge with capacity 0.
+func AddFlowEdge(from, to *graph.FlowNode) {
 	forward := &graph.FlowEdge{
 		To:       to,
-		Capacity: capacity,
+		Capacity: 1,
 	}
 	backward := &graph.FlowEdge{
 		To:       from,
