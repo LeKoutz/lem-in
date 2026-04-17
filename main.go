@@ -19,7 +19,6 @@ func main() {
 		fmt.Fprintf(os.Stderr, "ERROR: invalid data format: %v\n", err)
 		return
 	}
-	// Max flow logic
 	bestPathSet, bestCounts := solver.FindPathsMaxFlow(farm)
 	if len(bestPathSet) == 0 {
 		fmt.Fprint(os.Stderr, "ERROR: no paths found\n")
