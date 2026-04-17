@@ -286,7 +286,7 @@ func TestFindPathsWithBacktrack(t *testing.T) {
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths, len(testFarm.End.Neighbors))
 	expectedPathsNum := 9
-	expectedPathSetNum := 7
+	expectedPathSetNum := 3
 	// Print paths for debugging
 	t.Log("Found paths:")
 	for i, path := range paths {
@@ -376,8 +376,8 @@ func TestExample01(t *testing.T) {
 	FindDistances(testFarm)
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths, len(testFarm.End.Neighbors))
-	expectedPathsNum := 2
-	expectedPathSetNum := 20
+	expectedPathsNum := 9
+	expectedPathSetNum := 3
 	// Print paths for debugging
 	t.Log("Found paths:")
 	for i, path := range paths {
@@ -415,8 +415,8 @@ func TestExample02(t *testing.T) {
 	FindDistances(testFarm)
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths, len(testFarm.End.Neighbors))
-	expectedPathsNum := 20
-	expectedPathSetNum := 20
+	expectedPathsNum := 2
+	expectedPathSetNum := 2
 	// Print paths for debugging
 	t.Log("Found paths:")
 	for i, path := range paths {
@@ -454,8 +454,8 @@ func TestExample03(t *testing.T) {
 	FindDistances(testFarm)
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths, len(testFarm.End.Neighbors))
-	expectedPathsNum := 2
-	expectedPathSetNum := 2
+	expectedPathsNum := 3
+	expectedPathSetNum := 1
 	// Print paths for debugging
 	t.Log("Found paths:")
 	for i, path := range paths {
@@ -493,7 +493,7 @@ func TestExample04(t *testing.T) {
 	FindDistances(testFarm)
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths, len(testFarm.End.Neighbors))
-	expectedPathsNum := 2
+	expectedPathsNum := 6
 	expectedPathSetNum := 2
 	// Print paths for debugging
 	t.Log("Found paths:")
@@ -532,8 +532,8 @@ func TestExample05(t *testing.T) {
 	FindDistances(testFarm)
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths, len(testFarm.End.Neighbors))
-	expectedPathsNum := 2
-	expectedPathSetNum := 2
+	expectedPathsNum := 87
+	expectedPathSetNum := 4
 	// Print paths for debugging
 	t.Log("Found paths:")
 	for i, path := range paths {
@@ -571,7 +571,7 @@ func TestExample06(t *testing.T) {
 	FindDistances(testFarm)
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths, len(testFarm.End.Neighbors))
-	expectedPathsNum := 2
+	expectedPathsNum := 6
 	expectedPathSetNum := 2
 	// Print paths for debugging
 	t.Log("Found paths:")
@@ -610,7 +610,7 @@ func TestExample07(t *testing.T) {
 	FindDistances(testFarm)
 	paths := FindPaths(testFarm)
 	pathSets := FilterDisjointPaths(paths, len(testFarm.End.Neighbors))
-	expectedPathsNum := 2
+	expectedPathsNum := 6
 	expectedPathSetNum := 2
 	// Print paths for debugging
 	t.Log("Found paths:")

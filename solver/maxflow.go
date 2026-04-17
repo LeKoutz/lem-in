@@ -2,6 +2,7 @@ package solver
 
 import (
 	"lem-in/graph"
+	"math"
 )
 
 // BuildFlowGraph constructs a flow graph from the given farm.
