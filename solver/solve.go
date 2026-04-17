@@ -7,12 +7,12 @@ import (
 	"math"
 )
 
-// FindPathsMaxFlow is the main lem-in solver function.
+// LemInSolver is the main lem-in solver function.
 // It builds the flow graph from the farm. It uses BFS to find a path in the flow graph.
 // When a path is found, it pushes flow through that path (augmenting it) and then extracts the current set of paths from the residual graph.
 // After extraction, it evaluates the number of turns required for the current set to move all ants and keeps track of the best set of paths found so far.
 // It stops when no more paths can be found and returns the set of paths that yields the minimum number of turns.
-func FindPathsMaxFlow(farm *graph.Farm) ([][]*graph.Room, []int) {
+func LemInSolver(farm *graph.Farm) ([][]*graph.Room, []int) {
 	// Build the flow graph from the farm
 	flowGraph := BuildFlowGraph(farm)
 	var bestPaths [][]*graph.Room

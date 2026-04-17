@@ -12,14 +12,14 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Usage: go run . <filename>\n")
 		return
 	}
-
-	// parse data
+	// Parse data
 	farm, lines, err := parser.ParseFile(os.Args[1])
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "ERROR: invalid data format: %v\n", err)
 		return
 	}
-	bestPathSet, bestCounts := solver.FindPathsMaxFlow(farm)
+	// Run solver
+	bestPathSet, bestCounts := solver.LemInSolver(farm)
 	if len(bestPathSet) == 0 {
 		fmt.Fprint(os.Stderr, "ERROR: no paths found\n")
 		return
