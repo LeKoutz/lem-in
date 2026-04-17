@@ -1,0 +1,131 @@
+50
+##start
+start 0 5
+##end
+end 20 5
+# Layer 1 - direct neighbors of start
+A 2 0
+B 2 3
+C 2 5
+D 2 7
+E 2 10
+# Layer 2 - middle nodes with heavy cross-connections
+F 6 0
+G 6 2
+H 6 4
+I 6 6
+J 6 8
+K 6 10
+# Layer 3 - bottleneck layer (fewer nodes)
+bot1 10 1
+bot2 10 4
+bot3 10 6
+bot4 10 9
+# Layer 4 - expansion layer
+P 14 0
+Q 14 2
+R 14 5
+S 14 8
+T 14 10
+# Layer 5 - direct neighbors of end
+U 18 2
+V 18 5
+W 18 8
+# Dead end branches (reachable but no path to end)
+X 4 12
+Y 8 12
+Z 12 12
+# Cross-layer shortcuts
+shortcut1 8 1
+shortcut2 8 9
+# start connections
+start-A
+start-B
+start-C
+start-D
+start-E
+# Layer 1 to Layer 2 (heavy cross-connections)
+A-F
+A-G
+B-F
+B-G
+B-H
+C-G
+C-H
+C-I
+D-H
+D-I
+D-J
+E-J
+E-K
+# Layer 2 internal cross-connections
+F-G
+G-H
+H-I
+I-J
+J-K
+# Layer 2 to Layer 3
+F-bot1
+G-bot1
+G-bot2
+H-bot2
+H-bot3
+I-bot2
+I-bot3
+J-bot3
+J-bot4
+K-bot4
+# Layer 3 internal
+bot1-bot2
+bot2-bot3
+bot3-bot4
+# Layer 3 to Layer 4
+bot1-P
+bot1-Q
+bot2-Q
+bot2-R
+bot3-R
+bot3-S
+bot4-S
+bot4-T
+# Cross-layer shortcuts
+shortcut1-bot1
+shortcut1-bot2
+shortcut1-P
+shortcut1-Q
+shortcut2-bot3
+shortcut2-bot4
+shortcut2-S
+shortcut2-T
+# Layer 4 internal
+P-Q
+Q-R
+R-S
+S-T
+# Layer 4 to Layer 5
+P-U
+Q-U
+Q-V
+R-V
+S-V
+S-W
+T-W
+# Layer 5 to end
+U-end
+V-end
+W-end
+# Dead end connections (traps)
+E-X
+X-Y
+Y-Z
+# Cross connections between non-adjacent layers
+A-bot1
+B-bot2
+C-bot3
+D-bot4
+K-T
+F-P
+G-Q
+H-R
+I-S
+J-T
